@@ -73,6 +73,18 @@ const swaggerSpec = {
         },
       },
     },
+    "/auth/me": {
+      get: {
+        tags: ["Auth"],
+        summary: "Get current user",
+        security: [{ cookieAuth: [] }],
+        responses: {
+          200: { description: "OK" },
+          401: { description: "Invalid token" },
+          404: { description: "Not logged in" },
+        },
+      },
+    },
     "/admin/userwaitlist": {
       get: {
         tags: ["Admin"],
@@ -104,6 +116,43 @@ const swaggerSpec = {
           401: { description: "Unauthorized" },
           403: { description: "Forbidden" },
           404: { description: "Not logged in" },
+        },
+      },
+    },
+    "/admin/articlewaitlist": {
+      get: {
+        tags: ["Admin"],
+        summary: "Get waitlist articles",
+        security: [{ cookieAuth: [] }],
+        responses: {
+          200: { description: "OK" },
+          400: { description: "Access error" },
+          401: { description: "Unauthorized" },
+          403: { description: "Forbidden" },
+          404: { description: "Not logged in" },
+        },
+      },
+    },
+    "/admin/acceptarticle/{id}": {
+      post: {
+        tags: ["Admin"],
+        summary: "Accept article",
+        security: [{ cookieAuth: [] }],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "string" },
+          },
+        ],
+        responses: {
+          200: { description: "OK" },
+          400: { description: "Access error" },
+          401: { description: "Unauthorized" },
+          403: { description: "Forbidden" },
+          404: { description: "Not logged in or article not found" },
+          500: { description: "Server error" },
         },
       },
     },
@@ -200,6 +249,54 @@ const swaggerSpec = {
           401: { description: "Unauthorized" },
           403: { description: "Forbidden" },
           404: { description: "Invalid category" },
+        },
+      },
+    },
+    "/article/{id}": {
+      put: {
+        tags: ["Article"],
+        summary: "Edit article",
+        security: [{ cookieAuth: [] }],
+        parameters: [
+          {
+            name: "id",
+            in: "path",
+            required: true,
+            schema: { type: "string" },
+          },
+        ],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["title", "body"],
+                properties: {
+                  title: { type: "string", example: "updated article" },
+                  description: { type: "string", example: "short description" },
+                  body: { type: "string", example: "updated article content" },
+                  slug: { type: "string", example: "updated-article" },
+                  timing: { type: "number", example: 5 },
+                  category: { type: "string", example: "6750a1b2c3d4e5f607182930" },
+                  tag: {
+                    type: "array",
+                    items: { type: "string" },
+                    example: ["6750a1b2c3d4e5f607182931"],
+                  },
+                  isDraft: { type: "string", example: "false" },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: "Updated" },
+          400: { description: "Missing fields or invalid tag" },
+          401: { description: "Unauthorized" },
+          403: { description: "Forbidden" },
+          404: { description: "Not logged in or invalid category" },
+          500: { description: "Server error" },
         },
       },
     },
