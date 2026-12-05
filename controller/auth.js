@@ -1,7 +1,11 @@
 const userModel = require("../model/user");
-const registerValidator = require("./../validator/register");
+const articleModel = require("../model/article");
+
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+
+const registerValidator = require("./../validator/register");
+const loginValidator = require("./../validator/login");
 
 exports.register = async (req, res) => {
   try {
@@ -23,6 +27,7 @@ exports.register = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const usersCount = await userModel.countDocuments();
+    const role = usersCount > 0 ? "author" : "admin";
 
     const user = await userModel.create({
       name,
@@ -30,8 +35,10 @@ exports.register = async (req, res) => {
       username,
       password: hashedPassword,
       phone,
-      role: usersCount > 0 ? "author" : "admin",
+      role,
+      status: role == "admin" ? 1 : 0,
     });
+
     const userObject = user.toObject();
     Reflect.deleteProperty(userObject, "password");
 
@@ -44,9 +51,59 @@ exports.register = async (req, res) => {
       maxAge: 2 * 24 * 60 * 60 * 1000,
     });
 
-    return res.status(201).json({ user: userObject });
+    return res.status(201).json({ user: userObject, token });
   } catch (error) {
     console.log(error);
     return res.status(500).json({ err: error.message });
   }
+};
+
+exports.login = async (req, res) => {
+  const bodyValidator = loginValidator(req.body);
+
+  if (bodyValidator !== true) {
+    return res.status(422).json({ bodyValidator });
+  }
+
+  const { email, password } = req.body;
+
+  const user = await userModel.findOne({ email });
+  if (!user) {
+    return res.status(404).json({ msg: "user not exist try to sign up" });
+  }
+
+  const isCorrectPassword = await bcrypt.compare(password, user.password);
+
+  if (!isCorrectPassword) {
+    return res.status(402).json({ msg: "password incorrect" });
+  }
+
+  const userObject = user.toObject();
+  Reflect.deleteProperty(userObject, "password");
+
+  const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+    expiresIn: "7 day",
+  });
+
+  res.cookie("token", token, {
+    httpOnly: true,
+    maxAge: 2 * 24 * 60 * 60 * 1000,
+  });
+
+  return res.status(201).json({ user: userObject, token });
+};
+
+exports.getMe = async (req, res) => {
+  const user = await userModel.findById(req.userId);
+  const usersArticle = await articleModel.find({ author: req.userId });
+
+  console.log(req.user);
+  if (!user) {
+    return res.json({ msg: "user not found" });
+  }
+
+  const userObj = user.toObject();
+  Reflect.deleteProperty(userObj, "password");
+
+  res.status(200).json({ user: userObj, usersArticle });
 };

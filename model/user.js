@@ -12,6 +12,12 @@ const schema = mongoose.Schema(
       enum: ["admin", "author"],
       default: "author",
     },
+    status: {
+      type: Number,
+      required: true,
+      enum: [0, 1],
+      default: 0,
+    },
   },
   { timestamps: true },
 );
