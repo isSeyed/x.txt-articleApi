@@ -26,7 +26,7 @@ exports.create = async (req, res) => {
       isDraft,
     } = req.body;
 
-    if (!isDraft) {
+    if (isDraft !== true) {
       if (!description || !category || !timing || !slug) {
         return res.status(400).json({ msg: "missing fields" });
       }
@@ -61,14 +61,15 @@ exports.create = async (req, res) => {
       author: req.userId,
       category,
       tag: uniqueTag,
-      status: isDraft === "true" ? "draft" : "wait",
+      status: isDraft === true ? "draft" : "wait",
     });
 
     return res.status(201).json({
-      msg: isDraft
-        ? "draft saved successfully"
-        : "article created successfully",
-      article,
+      msg:
+        isDraft === true
+          ? "draft saved successfully"
+          : "article created successfully",
+      create,
     });
   } catch (err) {
     console.log(err);
@@ -80,6 +81,13 @@ exports.create = async (req, res) => {
 exports.edit = async (req, res) => {
   try {
     const articleId = req.params.id;
+    const isUserArticle = await articleModel.findOne({
+      author: req.userId,
+      _id: articleId,
+    });
+    if (!isUserArticle) {
+      return res.status(403).json({ msg: "this is not your article" });
+    }
     const {
       title,
       description,
@@ -92,7 +100,7 @@ exports.edit = async (req, res) => {
       isDraft,
     } = req.body;
 
-    if (!isDraft) {
+    if (isDraft !== true) {
       if (!description || !category || !timing || !slug) {
         return res.status(400).json({ msg: "missing fields" });
       }
@@ -128,7 +136,7 @@ exports.edit = async (req, res) => {
         timing,
         category,
         tag: uniqueTag,
-        status: isDraft === "true" ? "draft" : "wait",
+        status: isDraft === true ? "draft" : "wait",
       },
       { new: true },
     );

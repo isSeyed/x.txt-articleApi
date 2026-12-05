@@ -43,7 +43,7 @@ exports.register = async (req, res) => {
     Reflect.deleteProperty(userObject, "password");
 
     const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
-      expiresIn: "7 day",
+      expiresIn: "2 day",
     });
 
     res.cookie("token", token, {
@@ -82,7 +82,7 @@ exports.login = async (req, res) => {
   Reflect.deleteProperty(userObject, "password");
 
   const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
-    expiresIn: "7 day",
+    expiresIn: "2 day",
   });
 
   res.cookie("token", token, {
@@ -97,7 +97,6 @@ exports.getMe = async (req, res) => {
   const user = await userModel.findById(req.userId);
   const usersArticle = await articleModel.find({ author: req.userId });
 
-  console.log(req.user);
   if (!user) {
     return res.json({ msg: "user not found" });
   }

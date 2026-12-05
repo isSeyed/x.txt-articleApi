@@ -225,7 +225,7 @@ const swaggerSpec = {
             "application/json": {
               schema: {
                 type: "object",
-                required: ["title", "description", "body", "slug", "timing", "category", "tag"],
+                required: ["title", "body"],
                 properties: {
                   title: { type: "string", example: "new article" },
                   description: { type: "string", example: "short description" },
@@ -238,6 +238,7 @@ const swaggerSpec = {
                     items: { type: "string" },
                     example: ["6750a1b2c3d4e5f607182931"],
                   },
+                  isDraft: { type: "boolean", example: false },
                 },
               },
             },
@@ -245,7 +246,7 @@ const swaggerSpec = {
         },
         responses: {
           201: { description: "Created" },
-          400: { description: "Invalid tag" },
+          400: { description: "Missing fields or invalid tag" },
           401: { description: "Unauthorized" },
           403: { description: "Forbidden" },
           404: { description: "Invalid category" },
@@ -284,7 +285,7 @@ const swaggerSpec = {
                     items: { type: "string" },
                     example: ["6750a1b2c3d4e5f607182931"],
                   },
-                  isDraft: { type: "string", example: "false" },
+                  isDraft: { type: "boolean", example: false },
                 },
               },
             },

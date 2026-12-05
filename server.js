@@ -6,8 +6,12 @@ const port = process.env.PORT;
 const uri = process.env.MONGO_URI;
 
 (async () => {
-  mongoose.connect(uri);
-  console.log("db connect");
+  try {
+    await mongoose.connect(uri);
+    console.log("db connect");
+  } catch (err) {
+    console.log(err.message);
+  }
 })();
 
 app.listen(port, () => {

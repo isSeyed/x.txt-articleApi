@@ -4,7 +4,7 @@ const transporter = require("./../util/nodeMailer");
 
 exports.showUserWaitList = async (req, res) => {
   try {
-    const users = await userModel.find({ status: 0 });
+    const users = await userModel.find({ status: 0 }).select("-password");
     return res.json({ users });
   } catch (error) {
     return res.json({ msg: error.message });
@@ -14,6 +14,10 @@ exports.showUserWaitList = async (req, res) => {
 exports.acceptUser = async (req, res) => {
   try {
     const userId = req.params.id;
+    const user = await userModel.findOne({ _id: userId });
+    if (!user) {
+      return res.status(404).json({ msg: "user not found" });
+    }
     const acceptedUser = await userModel.findByIdAndUpdate(
       userId,
       { status: 1 },
