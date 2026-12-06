@@ -1,5 +1,6 @@
 const userModel = require("../model/user");
 const articleModel = require("../model/article");
+const banModel = require("./../model/ban-user");
 
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
@@ -16,6 +17,12 @@ exports.register = async (req, res) => {
     }
 
     const { name, email, username, password, phone } = req.body;
+
+    const isBan = await banModel.findOne({ email });
+
+    if (isBan.length) {
+      return res.status(403).json({ msg: "u are ban" });
+    }
 
     const userExist = await userModel.findOne({
       $or: [{ email }, { username }, { phone }],
@@ -66,6 +73,12 @@ exports.login = async (req, res) => {
   }
 
   const { email, password } = req.body;
+
+  const isBan = await banModel.findOne({ email });
+
+  if (isBan) {
+    return res.status(403).json({ msg: "u are ban" });
+  }
 
   const user = await userModel.findOne({ email });
   if (!user) {

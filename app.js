@@ -10,6 +10,7 @@ const adminRouter = require("./routes/admin");
 const articleRouter = require("./routes/article");
 const categoryRouter = require("./routes/category");
 const tagRouter = require("./routes/tag");
+const userRouter = require("./routes/user");
 
 const app = express();
 
@@ -33,5 +34,6 @@ app.use("/admin", adminRouter);
 app.use("/article", articleRouter);
 app.use("/category", categoryRouter);
 app.use("/tag", tagRouter);
+app.use("/user", userRouter);
 
 module.exports = app;
