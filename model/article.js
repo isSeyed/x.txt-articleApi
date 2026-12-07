@@ -47,6 +47,13 @@ const schema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+mongoose.Virtual("comments", {
+  ref: "Comment",
+  localField: "_id",
+  foreignField: "article",
+});
+
 const model = mongoose.model("Article", schema);
 
 module.exports = model;
